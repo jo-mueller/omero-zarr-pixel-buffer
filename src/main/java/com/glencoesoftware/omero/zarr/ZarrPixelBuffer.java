@@ -365,8 +365,8 @@ public class ZarrPixelBuffer implements PixelBuffer {
                 .findFirst()
                 .orElseThrow();
 
-            Attributes output_obj = asAttributes(baseTransform.get("output"));
-            String outputName = output_obj.getString("name");
+            Attributes output = asAttributes(baseTransform.get("output"));
+            String outputName = output.getString("name");
 
             Attributes intrinsicCoordinateSystem = multiscales
                 .getList("coordinateSystems").stream()
