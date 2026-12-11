@@ -377,7 +377,7 @@ public class ZarrPixelBuffer implements PixelBuffer {
 
             axes = intrinsicCoordinateSystem.getList("axes").stream()
                 .map(this::asAttributes)
-                .collect(Collectors.toList())
+                .collect(Collectors.toList());
         } else {
             axes = multiscales.getList("axes").stream()
                 .map(this::asAttributes)
