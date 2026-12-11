@@ -345,7 +345,11 @@ public class ZarrPixelBuffer implements PixelBuffer {
         axesOrder = new HashMap<Axis, Integer>();
         Attributes multiscales = getMultiscalesMetadata().get(0);
         String version = null;
-        if (multiscales.containsKey("version")) {
+        // Since 0.5, "version" lives on the root "ome" attributes rather than
+        // on the individual multiscale, as it did up to and including 0.4.
+        if (rootGroupAttributes.containsKey("version")) {
+            version = rootGroupAttributes.getString("version");
+        } else if (multiscales.containsKey("version")) {
             version = multiscales.getString("version");
         }
 
