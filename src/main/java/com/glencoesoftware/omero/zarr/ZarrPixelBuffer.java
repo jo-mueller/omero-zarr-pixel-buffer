@@ -350,26 +350,39 @@ public class ZarrPixelBuffer implements PixelBuffer {
         }
         String version = (String) multiscales.get(0).get("version");
 
-        if (version == "0.6") {
+        Object axes;
+
+        if ("0.6".equals(version)) {
             // we need to find the intrinsic coordinate system,
             // which is best determined by the output field of the multiscale transformations
-            base_transform = multiscales.get(0).get("datasets").get(0).get("coordinateTransformations").get(0);
-            output_cs = (String) base_transform.get("output").get("name");
+            Attributes dataset = multiscales.get(0).get("datasets").stream()
+                .map(this::asAttributes)
+                .findFirst()
+                .orElseThrow();
+            
+            Attributes baseTransform = dataset
+                .getList("coordinateTransformations").stream()
+                .map(this::asAttributes)
+                .findFirst()
+                .orElseThrow();
 
-            // Now iterate through all coordinate systems to find the one matching the output coordinate system
-            coordinate_systems = multiscales.get(0).get("coordinateSystems");
-            for (Map<String, Object> cs : coordinate_systems) {
-                if (output_cs.get("name").equals(cs.get("name"))) {
-                    intrinsic_cs = cs;
-                    break;
-                }
-            }
+            Attributes output_obj = asAttributes(baseTransform.get("output"));
+            String outputName = output_obj.getString("name");
 
-            Object axes = intrinsic_cs.get("axes");
-        } else {
-            Object axes = multiscales.get(0).get("axes");
+            Attributes intrinsicCoordinateSystem = multiscales
+                .getList("coordinateSystems").stream()
+                .map(this::asAttributes)
+                .filter(cs -> outputName.equals(cs.getString("name")))
+                .findFirst()
+                .orElseThrow();
+
+            axes = intrinsicCoordinateSystem.get("axes");
         }
         
+        else {
+            axes = multiscales.get(0).get("axes");
+        }
+
         if (axes == null) {
             // The axes metadata was introduced in version 0.3 of the
             // OME-Zarr specification. Prior to this, all arrays were
