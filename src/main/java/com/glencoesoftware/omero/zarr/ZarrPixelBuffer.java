@@ -348,14 +348,13 @@ public class ZarrPixelBuffer implements PixelBuffer {
         if (multiscales.containsKey("version")) {
             version = multiscales.getString("version");
         }
-        String version = (String) multiscales.get(0).get("version");
 
-        Object axes;
+        List<Attributes> axes = null;
 
         if ("0.6".equals(version)) {
             // we need to find the intrinsic coordinate system,
             // which is best determined by the output field of the multiscale transformations
-            Attributes dataset = multiscales.get(0).get("datasets").stream()
+            Attributes dataset = multiscales.getList("datasets").stream()
                 .map(this::asAttributes)
                 .findFirst()
                 .orElseThrow();
@@ -376,11 +375,11 @@ public class ZarrPixelBuffer implements PixelBuffer {
                 .findFirst()
                 .orElseThrow();
 
-            axes = intrinsicCoordinateSystem.get("axes");
-        }
-        
-        else {
-            axes = multiscales.get(0).get("axes");
+            axes = intrinsicCoordinateSystem.getList("axes");
+        } else {
+            axes = multiscales.getList("axes").stream()
+                .map(this::asAttributes)
+                .collect(Collectors.toList());
         }
 
         if (axes == null) {
@@ -396,10 +395,6 @@ public class ZarrPixelBuffer implements PixelBuffer {
             axesOrder.put(Axis.Y, 3);
             axesOrder.put(Axis.X, 4);
         } else {
-            List<Attributes> axes = multiscales.getList("axes")
-                    .stream()
-                    .map(this::asAttributes)
-                    .collect(Collectors.toList());
             for (int i = 0; i < axes.size(); i++) {
                 Attributes axis = axes.get(i);
                 String name = axis.get("name").toString().toUpperCase();
